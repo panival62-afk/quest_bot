@@ -1,0 +1,70 @@
+import telebot
+from telebot import types
+ 
+# ВСТАВЬ СЮДА ТОКЕН БОТА
+TOKEN = '039495711:AAFAT0cYgvpAR3gqSAEtN25XV0XrbqMrF_k'
+ 
+# ССЫЛКА НА YOUTUBE-КАНАЛ
+YOUTUBE_LINK = 'https://youtube.com/@valentin-p6v2m?si=gqcbf7o34yaS1BT99'
+ 
+# ПРАВИЛЬНЫЙ КОД
+SECRET_CODE = '2926' 
+ 
+# ССЫЛКА НА СЛЕДУЮЩЕЕ ВИДЕО
+NEXT_VIDEO_URL = 'https://youtu.be/твое_видео'
+ 
+bot = telebot.TeleBot(TOKEN)
+user_attempts = {} # Словарь: здесь храним, кто уже ошибался
+ 
+@bot.message_handler(commands=['start'])
+def start_message(message):
+    user_attempts[message.chat.id] = 0 # Сбрасываем попытки при старте
+    bot.send_message(message.chat.id, "🕵️‍♂️ *Секретная комната*\n\nРазгадай 4-значный код. У тебя есть *только одна попытка*.\n\n💡 *Подсказка: внимательно посмотри видео*", parse_mode='Markdown')
+ 
+@bot.message_handler(content_types=['text'])
+def handle_text(message):
+    user_id = message.chat.id
+    
+    # Если пользователь не нажимал /start (на всякий случай)
+    if user_id not in user_attempts:
+        user_attempts[user_id] = 0
+ 
+    # Если человек уже ошибался ранее
+    if user_attempts[user_id] >= 1:
+        markup = types.InlineKeyboardMarkup()
+        btn_sub = types.InlineKeyboardButton("📺 Подписаться на канал", url=YOUTUBE_LINK)
+        btn_next = types.InlineKeyboardButton("🎬 Получить продолжение", callback_data='give_video')
+        markup.add(btn_sub, btn_next)
+        
+        bot.send_message(user_id, "❌ У тебя была только одна попытка. Но ты можешь получить следующую серию, если подпишешься на канал и нажмешь кнопку ниже!", reply_markup=markup, parse_mode='Markdown')
+        return # Выходим, чтобы не проверять код дальше
+ 
+    # Если это первая попытка
+    if message.text.strip() == SECRET_CODE:
+        # Код верный
+        markup = types.InlineKeyboardMarkup()
+        btn_sub = types.InlineKeyboardButton("📺 Подписаться на канал", url=YOUTUBE_LINK)
+        btn_next = types.InlineKeyboardButton("🎬 Я подписался, дай видео", callback_data='give_video')
+        markup.add(btn_sub, btn_next)
+        
+        bot.send_message(user_id, "🎉 *Код верный!* Отлично!\n\nТеперь подпишись на канал и нажми кнопку ниже, чтобы получить следующую серию.", reply_markup=markup, parse_mode='Markdown')
+    else:
+        # Код неверный (первая ошибка)
+        user_attempts[user_id] = 1 # Запоминаем, что попытка использована
+        
+        markup = types.InlineKeyboardMarkup()
+        btn_sub = types.InlineKeyboardButton("📺 Подписаться на канал", url=YOUTUBE_LINK)
+        btn_next = types.InlineKeyboardButton("🎬 Получить продолжение", callback_data='give_video')
+        markup.add(btn_sub, btn_next)
+        
+        bot.send_message(user_id, "❌ Неверный код. Увы, попытка была всего одна. \n\nНо не расстраивайся! Подпишись на канал и нажми кнопку ниже, чтобы получить следующую серию.", reply_markup=markup, parse_mode='Markdown')
+ 
+# Обработка кнопки получения видео
+@bot.callback_query_handler(func=lambda call: call.data == 'give_video')
+def callback_give_video(call):
+    bot.answer_callback_query(call.id, "Приятного просмотра! 🎁")
+    bot.send_message(call.message.chat.id, f"🎬 *Вот следующая серия!*\n\n[Смотреть видео]({NEXT_VIDEO_URL})", parse_mode='Markdown')
+    # Можно добавить сброс попыток, чтобы человек мог пройти квест заново
+    # user_attempts[call.message.chat.id] = 0 
+ 
+bot.infinity_polling()
