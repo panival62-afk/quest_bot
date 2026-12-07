@@ -2,13 +2,13 @@ import telebot
 from telebot import types
  
 # ВСТАВЬ СЮДА ТОКЕН БОТА
-TOKEN = '039495711:AAFAT0cYgvpAR3gqSAEtN25XV0XrbqMrF_k'
+TOKEN = '9039495711:AAFAT0cYgvpAR3gqSAEtN25XV0XrbqMrF_k'
  
 # ССЫЛКА НА YOUTUBE-КАНАЛ
 YOUTUBE_LINK = 'https://youtube.com/@valentin-p6v2m?si=gqcbf7o34yaS1BT99'
  
 # ПРАВИЛЬНЫЙ КОД
-SECRET_CODE = '2926' 
+SECRET_CODE = '1984' 
  
 # ССЫЛКА НА СЛЕДУЮЩЕЕ ВИДЕО
 NEXT_VIDEO_URL = 'https://youtu.be/твое_видео'
