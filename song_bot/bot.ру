@@ -2,7 +2,7 @@ import telebot
 from telebot import types
 
 # --- НАСТРОЙКИ (ЗАМЕНИ НА СВОИ!) ---
-TOKEN = 'ТВОЙ_ТОКЕН_СЮДА' 
+TOKEN = '9039495711:AAFAT0cYgvpAR3gqSAEtN25XV0XrbqMrF_k' 
 ADMIN_ID = 'ТВОЙ_ID_СЮДА' 
 YOUTUBE_LINK = 'https://youtube.com/@твой_канал' # Ссылка на твой YouTube
 CHANNEL_ID = '@твой_телеграм_канал' # Юзернейм твоего канала в ТГ (с @)
