@@ -5,7 +5,7 @@ from telebot import types
 TOKEN = '9039495711:AAFAT0cYgvpAR3gqSAEtN25XV0XrbqMrF_k' 
 ADMIN_ID = '1295008208' 
 YOUTUBE_LINK = 'https://youtube.com/@твой_канал' # Ссылка на твой YouTube
-CHANNEL_ID = '@твой_телеграм_канал' # Юзернейм твоего канала в ТГ (с @)
+CHANNEL_ID = '@твой_телеграм_канал' # -1001394243329
 
 # --- УРОВНИ КВЕСТА ---
 CODE_LEVEL_1 = "1985"
