@@ -8,7 +8,7 @@ YOUTUBE_LINK = 'https://youtube.com/@твой_канал' # Ссылка на т
 CHANNEL_ID = '@твой_телеграм_канал' # '-1001394243329'
 
 # --- УРОВНИ КВЕСТА ---
-CODE_LEVEL_1 = "1985"
+CODE_LEVEL_1 = "1984"
 LINK_VIDEO_1 = 'https://t.me/твой_канал/1' # Ссылка на видео про космонавтов
 LOCK_WEBSITE = 'https://твой-сайт-с-замком.netlify.app' # Ссылка на сайт с замком
 
