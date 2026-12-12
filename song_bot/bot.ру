@@ -1,70 +1,137 @@
 import telebot
 from telebot import types
- 
-# ВСТАВЬ СЮДА ТОКЕН БОТА
-TOKEN = '9039495711:AAFAT0cYgvpAR3gqSAEtN25XV0XrbqMrF_k'
- 
-# ССЫЛКА НА YOUTUBE-КАНАЛ
-YOUTUBE_LINK = 'https://youtube.com/@valentin-p6v2m?si=gqcbf7o34yaS1BT99'
- 
-# ПРАВИЛЬНЫЙ КОД
-SECRET_CODE = '1984' 
- 
-# ССЫЛКА НА СЛЕДУЮЩЕЕ ВИДЕО
-NEXT_VIDEO_URL = 'https://youtu.be/твое_видео'
- 
+
+# --- НАСТРОЙКИ (ЗАМЕНИ НА СВОИ!) ---
+TOKEN = 'ТВОЙ_ТОКЕН_СЮДА' 
+ADMIN_ID = 'ТВОЙ_ID_СЮДА' 
+YOUTUBE_LINK = 'https://youtube.com/@твой_канал' # Ссылка на твой YouTube
+CHANNEL_ID = '@твой_телеграм_канал' # Юзернейм твоего канала в ТГ (с @)
+
+# --- УРОВНИ КВЕСТА ---
+CODE_LEVEL_1 = "1985"
+LINK_VIDEO_1 = 'https://t.me/твой_канал/1' # Ссылка на видео про космонавтов
+LOCK_WEBSITE = 'https://твой-сайт-с-замком.netlify.app' # Ссылка на сайт с замком
+
+CODE_LEVEL_2 = "1965"
+LINK_VIDEO_2 = 'https://t.me/твой_канал/2' # Ссылка на видео про туалет
+
+# Тексты для бизнес-кнопок
+TEXT_PRICES = "💰 *Наши услуги и цены:*\n\n1. Услуга 1 — 1000 ₽\n2. Услуга 2 — 2000 ₽\n\nДля записи нажмите «Оставить заявку»."
+PROMOCODE = "SALE2026"
+
 bot = telebot.TeleBot(TOKEN)
-user_attempts = {} # Словарь: здесь храним, кто уже ошибался
- 
+
+# Память бота (кто на каком уровне)
+user_progress = {}
+# Память для проверки подписки (какой код ввел человек)
+pending_codes = {}
+
+# --- ГЛАВНОЕ МЕНЮ ---
 @bot.message_handler(commands=['start'])
 def start_message(message):
-    user_attempts[message.chat.id] = 0 # Сбрасываем попытки при старте
-    bot.send_message(message.chat.id, "🕵️‍♂️ *Секретная комната*\n\nРазгадай 4-значный код. У тебя есть *только одна попытка*.\n\n💡 *Подсказка: внимательно посмотри видео*", parse_mode='Markdown')
- 
-@bot.message_handler(content_types=['text'])
-def handle_text(message):
     user_id = message.chat.id
+    user_progress[user_id] = 1 # Сбрасываем прогресс при команде /start
     
-    # Если пользователь не нажимал /start (на всякий случай)
-    if user_id not in user_attempts:
-        user_attempts[user_id] = 0
- 
-    # Если человек уже ошибался ранее
-    if user_attempts[user_id] >= 1:
-        markup = types.InlineKeyboardMarkup()
-        btn_sub = types.InlineKeyboardButton("📺 Подписаться на канал", url=YOUTUBE_LINK)
-        btn_next = types.InlineKeyboardButton("🎬 Получить продолжение", callback_data='give_video')
-        markup.add(btn_sub, btn_next)
+    markup = types.InlineKeyboardMarkup(row_width=1)
+    btn_prices = types.InlineKeyboardButton("💰 Узнать цены", callback_data='prices')
+    btn_request = types.InlineKeyboardButton("📝 Оставить заявку", callback_data='request')
+    btn_discount = types.InlineKeyboardButton("🎁 Получить скидку", callback_data='discount')
+    btn_quest = types.InlineKeyboardButton("🕵️‍♂️ Пройти квест", callback_data='quest')
+    markup.add(btn_prices, btn_request, btn_discount, btn_quest)
+    
+    bot.send_message(user_id, "Здравствуйте! Я помощник нашего бизнеса. Выберите нужный раздел 👇", reply_markup=markup)
+
+# --- ОБРАБОТКА КНОПОК ---
+@bot.callback_query_handler(func=lambda call: True)
+def callback_inline(call):
+    user_id = call.message.chat.id
+    
+    if call.data == 'prices':
+        bot.send_message(user_id, TEXT_PRICES, parse_mode='Markdown')
         
-        bot.send_message(user_id, "❌ У тебя была только одна попытка. Но ты можешь получить следующую серию, если подпишешься на канал и нажмешь кнопку ниже!", reply_markup=markup, parse_mode='Markdown')
-        return # Выходим, чтобы не проверять код дальше
- 
-    # Если это первая попытка
-    if message.text.strip() == SECRET_CODE:
-        # Код верный
-        markup = types.InlineKeyboardMarkup()
-        btn_sub = types.InlineKeyboardButton("📺 Подписаться на канал", url=YOUTUBE_LINK)
-        btn_next = types.InlineKeyboardButton("🎬 Я подписался, дай видео", callback_data='give_video')
-        markup.add(btn_sub, btn_next)
+    elif call.data == 'discount':
+        bot.send_message(user_id, f"🎁 Ваш промокод на скидку 10%:\n\n*{PROMOCODE}*\n\nПокажите его при заказе!", parse_mode='Markdown')
         
-        bot.send_message(user_id, "🎉 *Код верный!* Отлично!\n\nТеперь подпишись на канал и нажми кнопку ниже, чтобы получить следующую серию.", reply_markup=markup, parse_mode='Markdown')
+    elif call.data == 'request':
+        msg = bot.send_message(user_id, "Пожалуйста, напишите ваш номер телефона:")
+        bot.register_next_step_handler(msg, process_request)
+        
+    elif call.data == 'quest':
+        bot.send_message(user_id, "🕵️‍♂️ *Секретная комната*\n\nВведи код, который ты нашел в видео. У тебя есть только одна попытка.", parse_mode='Markdown')
+        msg = bot.send_message(user_id, "Введите код:")
+        bot.register_next_step_handler(msg, process_quest)
+
+# --- СБОР ТЕЛЕФОНА ---
+def process_request(message):
+    try:
+        bot.send_message(ADMIN_ID, f"🔔 Новая заявка!\n\nОт: @{message.from_user.username}\nНомер: {message.text}")
+    except Exception as e:
+        print("Ошибка отправки:", e)
+    bot.send_message(message.chat.id, "✅ Спасибо! Ваша заявка принята.")
+
+# --- ПРОВЕРКА ПОДПИСКИ ---
+def check_subscription(user_id):
+    try:
+        status = bot.get_chat_member(CHANNEL_ID, user_id).status
+        if status in ['member', 'administrator', 'creator']:
+            return True
+        return False
+    except Exception as e:
+        print(f"Ошибка проверки: {e}")
+        return False
+
+# --- ЛОГИКА КВЕСТА (Два уровня) ---
+def process_quest(message):
+    user_id = message.chat.id
+    text = message.text.strip()
+    
+    # Проверка ПЕРВОГО кода
+    if text == CODE_LEVEL_1:
+        # Запоминаем, что человек ввел первый код
+        pending_codes[user_id] = 1
+        
+        # Проверяем подписку
+        if check_subscription(user_id):
+            send_video_1(user_id)
+        else:
+            markup = types.InlineKeyboardMarkup(row_width=1)
+            btn_sub_yt = types.InlineKeyboardButton("📺 Подписаться на YouTube", url=YOUTUBE_LINK)
+            tg_link = f"https://t.me/{CHANNEL_ID[1:]}" if CHANNEL_ID.startswith('@') else f"https://t.me/{CHANNEL_ID}"
+            btn_sub_tg = types.InlineKeyboardButton("✈️ Подписаться в Telegram", url=tg_link)
+            btn_check = types.InlineKeyboardButton("✅ Я подписался, проверь!", callback_data='check_sub')
+            markup.add(btn_sub_yt, btn_sub_tg, btn_check)
+            
+            bot.send_message(user_id, "🎉 *Код верный!* Но для получения первой серии нужно подписаться на мои каналы. Как подпишешься — жми «Проверить».", reply_markup=markup, parse_mode='Markdown')
+
+    # Проверка ВТОРОГО кода
+    elif text == CODE_LEVEL_2:
+        if user_progress.get(user_id, 1) >= 2:
+            # Если человек уже прошел первый уровень
+            bot.send_message(user_id, f"🎉 *Сейф взломан!*\n\nВот вторая серия:\n{LINK_VIDEO_2}", parse_mode='Markdown')
+        else:
+            bot.send_message(user_id, "❌ Сначала пройди первый уровень! Введи код из первого видео.")
+            
     else:
-        # Код неверный (первая ошибка)
-        user_attempts[user_id] = 1 # Запоминаем, что попытка использована
-        
-        markup = types.InlineKeyboardMarkup()
-        btn_sub = types.InlineKeyboardButton("📺 Подписаться на канал", url=YOUTUBE_LINK)
-        btn_next = types.InlineKeyboardButton("🎬 Получить продолжение", callback_data='give_video')
-        markup.add(btn_sub, btn_next)
-        
-        bot.send_message(user_id, "❌ Неверный код. Увы, попытка была всего одна. \n\nНо не расстраивайся! Подпишись на канал и нажми кнопку ниже, чтобы получить следующую серию.", reply_markup=markup, parse_mode='Markdown')
- 
-# Обработка кнопки получения видео
-@bot.callback_query_handler(func=lambda call: call.data == 'give_video')
-def callback_give_video(call):
-    bot.answer_callback_query(call.id, "Приятного просмотра! 🎁")
-    bot.send_message(call.message.chat.id, f"🎬 *Вот следующая серия!*\n\n[Смотреть видео]({NEXT_VIDEO_URL})", parse_mode='Markdown')
-    # Можно добавить сброс попыток, чтобы человек мог пройти квест заново
-    # user_attempts[call.message.chat.id] = 0 
- 
+        bot.send_message(user_id, "❌ Неверный код. Попробуй пересмотреть видео и ввести код снова (через /start).")
+
+# --- ВЫДАЧА ПЕРВОГО ВИДЕО ---
+def send_video_1(user_id):
+    user_progress[user_id] = 2 # Повышаем уровень
+    pending_codes.pop(user_id, None) # Очищаем память
+    bot.send_message(user_id, f"🎉 *Отлично! Подписка проверена.*\n\nДержи первую серию:\n{LINK_VIDEO_1}\n\nА теперь найди в комнате сейф и переходи по ссылке, чтобы его взломать:\n{LOCK_WEBSITE}", parse_mode='Markdown')
+
+# --- ОБРАБОТКА КНОПКИ ПРОВЕРКИ ПОДПИСКИ ---
+@bot.callback_query_handler(func=lambda call: call.data == 'check_sub')
+def callback_check_sub(call):
+    user_id = call.message.chat.id
+    if check_subscription(user_id):
+        bot.answer_callback_query(call.id, "Отлично! Спасибо за подписку! 🎁")
+        # Если человек ввел первый код и подписался — даем видео
+        if pending_codes.get(user_id) == 1:
+            send_video_1(user_id)
+        else:
+            bot.send_message(user_id, "✅ Подписка подтверждена! Введи код из видео, чтобы получить награду.")
+    else:
+        bot.answer_callback_query(call.id, "❌ Вы еще не подписались на Telegram-канал! Нажмите кнопку выше.", show_alert=True)
+
 bot.infinity_polling()
