@@ -4,7 +4,7 @@ from telebot import types
 # --- НАСТРОЙКИ (ЗАМЕНИ НА СВОИ!) ---
 TOKEN = '9039495711:AAFAT0cYgvpAR3gqSAEtN25XV0XrbqMrF_k' 
 ADMIN_ID = '1295008208' 
-YOUTUBE_LINK = 'https://youtube.com/@твой_канал' # Ссылка на твой YouTube
+YOUTUBE_LINK = 'https://youtube.com/@твой_канал' # https://youtube.com/@valentin-p6v2m?si=gqcbf7o34yaS1BT9
 CHANNEL_ID = '@твой_телеграм_канал' # '-1001394243329'
 
 # --- УРОВНИ КВЕСТА ---
