@@ -103,19 +103,19 @@ def process_quest(message):
             
             bot.send_message(user_id, "🎉 *Код верный!* Но для получения первой серии нужно подписаться на мои каналы. Как подпишешься — жми «Проверить».", reply_markup=markup, parse_mode='Markdown')
 
-    # Проверка ВТОРОГО кода (Шахматный ход)
-elif text.lower().replace('a', 'a').replace('2', '2') in ["a2-a4", "a2a4", "a2 a4", "a2–a4"]:
-    # Я добавил проверку на разные варианты написания (с дефисом, без, с пробелом)
-    if user_progress.get(user_id, 1) >= 2:
-        bot.send_message(user_id, f"🎉 *Ход верный!*\n\nВот вторая серия:\n{LINK_VIDEO_2}", parse_mode='Markdown')
-    else:
-        bot.send_message(user_id, "❌ Сначала пройди первый уровень!")
+# ВТОРАЯ ПРОВЕРКА (Шахматный ход)
+else:
+    # Убираем пробелы, дефисы и меняем русские буквы на английские
+    clean_text = text.lower().replace(' ', '').replace('а', 'a').replace('-', '').replace('–', '')
+    
+    # Если после очистки получилось "a2a4"
+    if clean_text == "a2a4":
         if user_progress.get(user_id, 1) >= 2:
-            # Если человек уже прошел первый уровень
-            bot.send_message(user_id, f"🎉 *Сейф взломан!*\n\nВот вторая серия:\n{LINK_VIDEO_2}", parse_mode='Markdown')
+            bot.send_message(user_id, f"🎉 *Ход верный! Сейф взломан!*\n\nВот вторая серия:\n{LINK_VIDEO_2}", parse_mode='Markdown')
         else:
             bot.send_message(user_id, "❌ Сначала пройди первый уровень! Введи код из первого видео.")
-            
+    
+    # Если введено что-то другое
     else:
         bot.send_message(user_id, "❌ Неверный код. Попробуй пересмотреть видео и ввести код снова (через /start).")
 
