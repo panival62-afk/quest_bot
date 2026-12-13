@@ -104,7 +104,7 @@ def process_quest(message):
             bot.send_message(user_id, "🎉 *Код верный!* Но для получения первой серии нужно подписаться на мои каналы. Как подпишешься — жми «Проверить».", reply_markup=markup, parse_mode='Markdown')
 
     # Проверка ВТОРОГО кода (Шахматный ход)
-elif text.lower().replace('е', 'e').replace('2', '2') in ["e2-e4", "e2e4", "e2 e4", "e2–e4"]:
+elif text.lower().replace('a', 'a').replace('2', '2') in ["a2-a4", "a2a4", "a2 a4", "a2–a4"]:
     # Я добавил проверку на разные варианты написания (с дефисом, без, с пробелом)
     if user_progress.get(user_id, 1) >= 2:
         bot.send_message(user_id, f"🎉 *Ход верный!*\n\nВот вторая серия:\n{LINK_VIDEO_2}", parse_mode='Markdown')
