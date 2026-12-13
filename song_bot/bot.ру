@@ -12,7 +12,7 @@ CODE_LEVEL_1 = "1984"
 LINK_VIDEO_1 = 'https://t.me/твой_канал/1' # Ссылка на видео про космонавтов
 LOCK_WEBSITE = 'https://твой-сайт-с-замком.netlify.app' # Ссылка на сайт с замком
 
-CODE_LEVEL_2 = "1965"
+CODE_LEVEL_2 = "a2-a4"
 LINK_VIDEO_2 = 'https://t.me/твой_канал/2' # Ссылка на видео про туалет
 
 # Тексты для бизнес-кнопок
@@ -103,8 +103,13 @@ def process_quest(message):
             
             bot.send_message(user_id, "🎉 *Код верный!* Но для получения первой серии нужно подписаться на мои каналы. Как подпишешься — жми «Проверить».", reply_markup=markup, parse_mode='Markdown')
 
-    # Проверка ВТОРОГО кода
-    elif text == CODE_LEVEL_2:
+    # Проверка ВТОРОГО кода (Шахматный ход)
+elif text.lower().replace('е', 'e').replace('2', '2') in ["e2-e4", "e2e4", "e2 e4", "e2–e4"]:
+    # Я добавил проверку на разные варианты написания (с дефисом, без, с пробелом)
+    if user_progress.get(user_id, 1) >= 2:
+        bot.send_message(user_id, f"🎉 *Ход верный!*\n\nВот вторая серия:\n{LINK_VIDEO_2}", parse_mode='Markdown')
+    else:
+        bot.send_message(user_id, "❌ Сначала пройди первый уровень!")
         if user_progress.get(user_id, 1) >= 2:
             # Если человек уже прошел первый уровень
             bot.send_message(user_id, f"🎉 *Сейф взломан!*\n\nВот вторая серия:\n{LINK_VIDEO_2}", parse_mode='Markdown')
