@@ -3,7 +3,7 @@ from telebot import types
 import os
 
 # --- НАСТРОЙКИ ---
-TOKEN = 'ТВОЙ_ТОКЕН_СЮДА'  # <--- ВСТАВЬ СЮДА СВОЙ ТОКЕН ОТ BOTFATHER
+TOKEN = '9039495711:AAFAT0cYgvpAR3gqSAEtN25XV0XrbqMrF_k'  # <--- ВСТАВЬ СЮДА СВОЙ ТОКЕН ОТ BOTFATHER
 ADMIN_ID = '1295008208' 
 YOUTUBE_LINK = 'https://youtube.com/@valentin-p6v2m?si=gqcbf7o34yaS1BT9'
 CHANNEL_ID = '@secretnie_room' # Юзернейм твоего публичного канала (бот должен быть админом!)
